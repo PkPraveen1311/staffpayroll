@@ -24,6 +24,7 @@ export type Database = {
           repaid_on: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           advance_id: string
           amount: number
@@ -62,6 +63,7 @@ export type Database = {
           repaid_on: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           advance_id: string
           amount: number
@@ -100,6 +102,7 @@ export type Database = {
           notes: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           agent_id: string
           amount: number
@@ -138,6 +141,7 @@ export type Database = {
           updated_at: string
           year: number
         }
+        ComputedFields: never
         Insert: {
           agent_id: string
           allowed?: number
@@ -177,6 +181,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           agent_id: string
           created_at?: string
@@ -217,6 +222,7 @@ export type Database = {
           updated_at: string
           year: number
         }
+        ComputedFields: never
         Insert: {
           allowed?: number
           created_at?: string
@@ -247,6 +253,7 @@ export type Database = {
           notes: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date: string
@@ -302,6 +309,7 @@ export type Database = {
           updated_at: string
           wedding_anniversary: string | null
         }
+        ComputedFields: never
         Insert: {
           aadhaar?: string | null
           address?: string | null
@@ -373,6 +381,7 @@ export type Database = {
           updated_at: string
           year: number | null
         }
+        ComputedFields: never
         Insert: {
           advance?: number
           agent_id: string
@@ -425,6 +434,7 @@ export type Database = {
           notes: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -486,6 +496,7 @@ export type Database = {
           updated_at: string
           wedding_anniversary: string | null
         }
+        ComputedFields: never
         Insert: {
           allowances?: number
           bank_account?: string | null
@@ -563,6 +574,7 @@ export type Database = {
           note: string | null
           to_status: string
         }
+        ComputedFields: never
         Insert: {
           changed_by?: string | null
           changed_by_email?: string | null
@@ -604,6 +616,7 @@ export type Database = {
           start_date: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           employee_id: string
@@ -643,6 +656,7 @@ export type Database = {
           total_net: number
           year: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -688,6 +702,7 @@ export type Database = {
           tds: number
           total_deductions: number
         }
+        ComputedFields: never
         Insert: {
           advance?: number
           allowances?: number
@@ -777,6 +792,7 @@ export type Database = {
           statutory_bonus: number
           tds_enabled: boolean
         }
+        ComputedFields: never
         Insert: {
           allowances?: number
           basic_salary?: number
@@ -832,6 +848,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
