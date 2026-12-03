@@ -9,7 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { fmtINR } from "@/lib/format";
-import { resolveSalaryRevisions, revisionMonth, type SalaryRevision } from "@/lib/salary-revisions";
+import { employeeRejoinUpdate, resolveSalaryRevisions, revisionMonth, type SalaryRevision } from "@/lib/salary-revisions";
 
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 // Stable empty array: an inline default would create a new identity every render
@@ -23,19 +23,29 @@ const NUM_FIELDS: [keyof SalaryRevision, string][] = [
 
 type Emp = { id: string; full_name: string; employee_code: string } & Record<string, any>;
 
-export function SalaryRevisionDialog({ employee, open, onOpenChange, ctcOf }: {
+export function SalaryRevisionDialog({ employee, open, onOpenChange, ctcOf, mode = "restructure" }: {
   employee: Emp | null; open: boolean; onOpenChange: (o: boolean) => void; ctcOf: (e: any) => number;
+  mode?: "restructure" | "rejoin";
 }) {
   const qc = useQueryClient();
-  const now = new Date();
-  const next = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-  const [effectiveDate, setEffectiveDate] = useState(`${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, "0")}-01`);
+  const [effectiveDate, setEffectiveDate] = useState("");
   const period = revisionMonth(effectiveDate);
-  const year = period?.year ?? next.getFullYear();
-  const month = period?.month ?? next.getMonth() + 1;
+  const year = period?.year ?? new Date().getFullYear();
+  const month = period?.month ?? new Date().getMonth() + 1;
   const [form, setForm] = useState<Record<string, any>>({});
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const now = new Date();
+    if (mode === "rejoin") {
+      setEffectiveDate(now.toISOString().slice(0, 10));
+      return;
+    }
+    const next = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    setEffectiveDate(`${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, "0")}-01`);
+  }, [open, employee?.id, mode]);
 
   const { data: revisions = NO_REVISIONS } = useQuery({
     queryKey: ["salary_revisions", employee?.id],
@@ -75,8 +85,24 @@ export function SalaryRevisionDialog({ employee, open, onOpenChange, ctcOf }: {
     payload.pf_enabled = !!form.pf_enabled; payload.esi_enabled = !!form.esi_enabled; payload.tds_enabled = !!form.tds_enabled;
     const { error } = await supabase.from("salary_revisions")
       .upsert(payload, { onConflict: "employee_id,effective_year,effective_month" });
+    if (error) { setSaving(false); toast.error(error.message); return; }
+    if (mode === "rejoin") {
+      const rejoinUpdate = employeeRejoinUpdate(effectiveDate);
+      if (!rejoinUpdate) { setSaving(false); toast.error("Enter a valid rejoining date"); return; }
+      const { error: employeeError } = await supabase.from("employees").update(rejoinUpdate).eq("id", employee.id);
+      setSaving(false);
+      if (employeeError) {
+        toast.error(`Salary saved, but ${employee.full_name} could not be rejoined: ${employeeError.message}`);
+        qc.invalidateQueries({ queryKey: ["salary_revisions"] });
+        return;
+      }
+      toast.success(`${employee.full_name} rejoined from ${effectiveDate}; salary applies to all of ${MONTHS[month - 1]} ${year}`);
+      setNotes("");
+      qc.invalidateQueries();
+      onOpenChange(false);
+      return;
+    }
     setSaving(false);
-    if (error) { toast.error(error.message); return; }
     toast.success(`Salary revision saved from ${effectiveDate} for all of ${MONTHS[month - 1]} ${year}`);
     setNotes("");
     qc.invalidateQueries({ queryKey: ["salary_revisions"] });
@@ -95,15 +121,17 @@ export function SalaryRevisionDialog({ employee, open, onOpenChange, ctcOf }: {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Restructure salary — {employee?.full_name}</DialogTitle>
+          <DialogTitle>{mode === "rejoin" ? `Rejoin employee — ${employee?.full_name}` : `Restructure salary — ${employee?.full_name}`}</DialogTitle>
           <DialogDescription>
-            Effective date is recorded exactly. Revised salary and PF, ESI or TDS settings apply to the whole effective month onward; earlier months stay unchanged.
+            {mode === "rejoin"
+              ? "Enter the return date and new salary terms. The employee will be reactivated, and these terms apply to the whole return month onward."
+              : "Effective date is recorded exactly. Revised salary and PF, ESI or TDS settings apply to the whole effective month onward; earlier months stay unchanged."}
           </DialogDescription>
         </DialogHeader>
 
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <Label htmlFor="revision-date" className="text-xs">Effective date</Label>
+            <Label htmlFor="revision-date" className="text-xs">{mode === "rejoin" ? "Rejoining date" : "Effective date"}</Label>
             <Input id="revision-date" type="date" value={effectiveDate} onChange={(e) => setEffectiveDate(e.target.value)} />
           </div>
           {NUM_FIELDS.map(([f, label]) => (
@@ -152,7 +180,7 @@ export function SalaryRevisionDialog({ employee, open, onOpenChange, ctcOf }: {
 
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>Close</Button>
-          <Button onClick={save} disabled={saving || !period} className="bg-gradient-primary text-primary-foreground">{saving ? "Saving…" : "Save revision"}</Button>
+          <Button onClick={save} disabled={saving || !period} className="bg-gradient-primary text-primary-foreground">{saving ? "Saving…" : mode === "rejoin" ? "Rejoin employee" : "Save revision"}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -3,3 +3,4 @@
 - [x] Allow editing employee and agent exit dates.
 - [x] Record exact salary revision dates and apply changes to the whole effective month; verify both flows.
 - [x] Keep employee and agent deposit/payment add, edit, and remove controls in their ledgers; protect automatic payroll deductions from manual edits.
+- [x] Add an employee rejoin option with a return date and complete salary restructuring settings.

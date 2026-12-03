@@ -19,6 +19,11 @@ export function revisionMonth(date: string): { year: number; month: number } | n
   return { year: parsed.getUTCFullYear(), month: parsed.getUTCMonth() + 1 };
 }
 
+export function employeeRejoinUpdate(date: string): { status: "active"; joining_date: string; exit_date: null } | null {
+  if (!revisionMonth(date)) return null;
+  return { status: "active", joining_date: date, exit_date: null };
+}
+
 /** Returns employees with the salary structure effective for the given month applied. */
 export async function applySalaryRevisions<T extends { id: string }>(employees: T[], year: number, month: number): Promise<T[]> {
   const { supabase } = await import("@/integrations/supabase/client");

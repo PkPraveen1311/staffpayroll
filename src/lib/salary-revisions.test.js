@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { resolveSalaryRevisions, revisionMonth } from "./salary-revisions";
+import { employeeRejoinUpdate, resolveSalaryRevisions, revisionMonth } from "./salary-revisions";
 
 const employee = { id: "employee", basic_salary: 15000, pf_enabled: false };
 const revision = {
@@ -24,5 +24,11 @@ describe("dated salary increments", () => {
   test("invalid exit and effective dates cannot be saved", () => {
     expect(revisionMonth("2027-02-30")).toBeNull();
     expect(revisionMonth("2028-02-29")).toEqual({ year: 2028, month: 2 });
+  });
+  test("rejoining records the return date, reactivates the employee, and clears the old exit", () => {
+    expect(employeeRejoinUpdate("2026-11-15")).toEqual({
+      status: "active", joining_date: "2026-11-15", exit_date: null,
+    });
+    expect(employeeRejoinUpdate("2026-11-31")).toBeNull();
   });
 });

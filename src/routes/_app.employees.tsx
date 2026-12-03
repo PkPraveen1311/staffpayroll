@@ -10,7 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Pencil, Trash2, Search, Printer, FileSpreadsheet, TrendingUp } from "lucide-react";
+import { Plus, Pencil, Trash2, Search, Printer, FileSpreadsheet, TrendingUp, UserRoundPlus } from "lucide-react";
 import { toast } from "sonner";
 import { fmtINR } from "@/lib/format";
 import { exportToXlsx } from "@/lib/xlsx-export";
@@ -114,7 +114,7 @@ function EmployeesPage() {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Partial<Employee> | null>(null);
   const [q, setQ] = useState("");
-  const [revising, setRevising] = useState<Employee | null>(null);
+  const [revisionDialog, setRevisionDialog] = useState<{ employee: Employee; mode: "restructure" | "rejoin" } | null>(null);
 
   const { data: employees = [], isLoading } = useQuery({
     queryKey: ["employees"],
@@ -359,9 +359,12 @@ function EmployeesPage() {
                     </div>
                   </TableCell>
                   <TableCell className="text-right no-print">
-                    <Button size="icon" variant="ghost" title="Restructure salary" onClick={() => setRevising(e)}><TrendingUp className="h-4 w-4" /></Button>
-                    <Button size="icon" variant="ghost" onClick={() => { setEditing(e); setOpen(true); }}><Pencil className="h-4 w-4" /></Button>
-                    <Button size="icon" variant="ghost" onClick={() => remove(e.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                    <div className="flex flex-wrap items-center justify-end gap-1">
+                      <Button size="icon" variant="ghost" title="Restructure salary" aria-label={`Restructure salary for ${e.full_name}`} onClick={() => setRevisionDialog({ employee: e, mode: "restructure" })}><TrendingUp className="h-4 w-4" /></Button>
+                      {e.status === "inactive" && <Button size="sm" variant="outline" onClick={() => setRevisionDialog({ employee: e, mode: "rejoin" })}><UserRoundPlus className="mr-1 h-4 w-4" />Rejoin</Button>}
+                      <Button size="icon" variant="ghost" title={`Edit ${e.full_name}`} aria-label={`Edit ${e.full_name}`} onClick={() => { setEditing(e); setOpen(true); }}><Pencil className="h-4 w-4" /></Button>
+                      <Button size="icon" variant="ghost" title={`Delete ${e.full_name}`} aria-label={`Delete ${e.full_name}`} onClick={() => remove(e.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}
@@ -369,7 +372,7 @@ function EmployeesPage() {
           </Table>
         </div>
       </Card>
-      <SalaryRevisionDialog employee={revising as any} open={!!revising} onOpenChange={(o) => { if (!o) setRevising(null); }} ctcOf={ctcOf} />
+      <SalaryRevisionDialog employee={revisionDialog?.employee ?? null} open={!!revisionDialog} mode={revisionDialog?.mode ?? "restructure"} onOpenChange={(o) => { if (!o) setRevisionDialog(null); }} ctcOf={ctcOf} />
       <ExitDateDialog open={!!exitTarget} personName={exitTarget?.full_name ?? ""} initialDate={exitTarget?.exit_date} editing={exitTarget?.status === "inactive"} onOpenChange={(o) => { if (!o) setExitTarget(null); }} onConfirm={confirmExit} />
     </div>
   );
