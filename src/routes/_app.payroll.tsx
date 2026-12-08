@@ -1,4 +1,5 @@
 import { applySalaryRevisions } from "@/lib/salary-revisions";
+import { roundPayrollAmount } from "@/lib/payroll-rounding";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -23,7 +24,7 @@ const now = new Date();
 const monthsList = Array.from({ length: 12 }, (_, i) => i + 1);
 const yearsList = [now.getFullYear() - 1, now.getFullYear(), now.getFullYear() + 1];
 // Salary amounts are rounded to whole rupees (ROUND). Statutory ESI keeps its ROUNDUP.
-const round = (n: number) => Math.round(n);
+const round = roundPayrollAmount;
 
 function PayrollPage() {
   return (
