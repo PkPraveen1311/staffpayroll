@@ -175,11 +175,11 @@ function ChallansPage() {
       </div>
 
       <div className="print-area space-y-6">
-      <Card data-challan="pf" className="print-page bg-gradient-card border-border/60 shadow-elegant">
-        <CardHeader>
+      <Card data-challan="pf" className="print-page challan-print-page bg-gradient-card border-border/60 shadow-elegant">
+        <CardHeader className="challan-print-header">
           <CardTitle>PF (EPFO) Challan — {run ? `${monthName(run.month)} ${run.year}` : "—"}</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="challan-print-content">
           <Table>
             <TableHeader>
               <TableRow>
@@ -232,11 +232,11 @@ function ChallansPage() {
         </CardContent>
       </Card>
 
-      <Card data-challan="esi" className="print-page bg-gradient-card border-border/60 shadow-elegant">
-        <CardHeader>
+      <Card data-challan="esi" className="print-page challan-print-page bg-gradient-card border-border/60 shadow-elegant">
+        <CardHeader className="challan-print-header">
           <CardTitle>ESI Challan — {run ? `${monthName(run.month)} ${run.year}` : "—"}</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="challan-print-content">
           <Table>
             <TableHeader>
               <TableRow>
@@ -275,11 +275,11 @@ function ChallansPage() {
         </CardContent>
       </Card>
 
-      <Card data-challan="tds" className="print-page bg-gradient-card border-border/60 shadow-elegant">
-        <CardHeader>
+      <Card data-challan="tds" className="print-page challan-print-page bg-gradient-card border-border/60 shadow-elegant">
+        <CardHeader className="challan-print-header">
           <CardTitle>TDS Challan — Section 194H (Commission) — {run ? `${monthName(run.month)} ${run.year}` : "—"}</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="challan-print-content">
           <Table>
             <TableHeader>
               <TableRow>

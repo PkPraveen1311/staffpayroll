@@ -215,6 +215,29 @@
   .print-area .text-violet-600 { color: var(--print-week-off) !important; }
   .print-area .text-cyan-600 { color: var(--print-tour) !important; }
   .print-area [data-challan] { background: var(--print-paper) !important; box-shadow: none !important; }
+  .print-area .challan-print-page {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin: 0 !important;
+  }
+  .print-area .challan-print-header { padding: 0 0 5px !important; }
+  .print-area .challan-print-header [data-slot="card-title"] {
+    font-size: 14px !important;
+    line-height: 1.2 !important;
+  }
+  .print-area .challan-print-content { padding: 0 !important; }
+  .print-area .challan-print-page table {
+    font-size: 8px !important;
+    line-height: 1.15 !important;
+    table-layout: fixed;
+  }
+  .print-area .challan-print-page th,
+  .print-area .challan-print-page td {
+    padding: 1px 3px !important;
+    line-height: 1.15 !important;
+  }
+  .print-area .challan-print-page th { white-space: nowrap; }
+  .print-area .challan-print-page tbody td:first-child > div:first-child { white-space: nowrap; }
   .print-area [data-challan="esi"] { --print-heading: var(--print-leave); --print-heading-fill: #e8f1fa; }
   .print-area [data-challan="tds"] { --print-heading: var(--print-week-off); --print-heading-fill: #f0ebf8; }
   .print-area .attendance-print-page th:last-child,
